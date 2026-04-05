@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature & Curve: Boutique Factory Concept</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'wood-dark': '#8c4a23',
+                        'wood-light': '#d9803c',
+                        'stone-gray': '#d3d0c8',
+                        'frame-black': '#1a1a1a',
+                        'bg-cream': '#faf8f5'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Prompt', sans-serif; 
+            background-color: #faf8f5; 
+            color: #1a1a1a; 
+            -webkit-print-color-adjust: exact; 
+            print-color-adjust: exact;
+        }
+
+        /* Editable Config */
+        [contenteditable="true"] {
+            outline: none;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            border-radius: 2px;
+        }
+        [contenteditable="true"]:hover {
+            background-color: rgba(217, 128, 60, 0.1);
+            box-shadow: 0 0 0 1px rgba(217, 128, 60, 0.5);
+        }
+
+        /* Print Engine */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body { background-color: white; }
+            .no-print { display: none !important; }
+            .printable-page {
+                display: block !important;
+                padding: 25mm 15mm !important;
+                width: 210mm;
+                height: 297mm;
+                overflow: hidden;
+                box-sizing: border-box;
+                border: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-after: always;
+                background-color: white !important;
+            }
+            [contenteditable="true"]:hover {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+        }
+
+        .printable-page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 30px auto;
+            background: #ffffff;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Architecture Elements */
+        .img-placeholder {
+            width: 100%;
+            height: 420px;
+            /* อัปเดตรูปภาพพื้นหลังด้วยรูปที่ AI สร้างขึ้นล่าสุด */
+            background-image: url('http://googleusercontent.com/image_generation_content/0'); 
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #1a1a1a;
+        }
+
+        .factory-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(12, 1fr);
+            gap: 2px;
+            height: 450px;
+            width: 225px;
+            margin: 0 auto;
+            border: 3px solid #1a1a1a;
+            padding: 4px;
+            background-color: #faf8f5;
+        }
+        .z-office { grid-column: span 6; grid-row: span 3; background-color: rgba(217, 128, 60, 0.2) !important; color: #8c4a23; border-bottom: 2px solid #1a1a1a; }
+        .z-prod { grid-column: span 6; grid-row: 4 / 11; background-color: #f3f4f6 !important; color: #1a1a1a; }
+        .z-ware { grid-column: span 4; grid-row: 11 / 13; background-color: #d1d5db !important; color: #374151; }
+        .z-util { grid-column: 5 / 7; grid-row: 11 / 13; background-color: #e5e7eb !important; color: #4b5563; }
+
+        .nav-active { border-bottom: 3px solid #d9803c; color: #d9803c !important; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-bg-cream">
+
+    <!-- Header Navigation -->
+    <header class="no-print bg-frame-black border-b border-wood-dark sticky top-0 z-50 shadow-lg">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center text-white">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 bg-wood-light rounded flex items-center justify-center font-bold text-lg text-frame-black">
+                    NC
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold uppercase tracking-widest text-wood-light">Nature & Curve Factory</h1>
+                    <p class="text-[10px] text-stone-gray uppercase">12x24m • Boutique Design Proposal</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-8 mt-4 md:mt-0">
+                <!-- แก้ไข id ให้ตรงกับ JavaScript loop ('n-page1', 'n-page2', 'n-page3') -->
+                <nav class="flex space-x-6 text-xs font-bold text-gray-400">
+                    <button onclick="showPage('page1')" id="n-page1" class="nav-active pb-2 transition-all">01 CONCEPT</button>
+                    <button onclick="showPage('page2')" id="n-page2" class="pb-2 hover:text-white transition-all">02 LAYOUT</button>
+                    <button onclick="showPage('page3')" id="n-page3" class="pb-2 hover:text-white transition-all">03 FEASIBILITY</button>
+                </nav>
+                <button onclick="window.print()" class="bg-wood-light text-frame-black px-6 py-2 rounded text-xs font-bold hover:bg-white transition-colors">PRINT PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto">
+        
+        <!-- PAGE 1: ARCHITECTURAL VISION -->
+        <section id="page1" class="printable-page p-12 flex flex-col">
+            <div class="flex justify-between items-end mb-8 border-b-2 border-frame-black pb-4">
+                <div class="max-w-lg">
+                    <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Architectural Vision</p>
+                    <h2 contenteditable="true" class="text-5xl font-black text-frame-black leading-none tracking-tighter">THE NATURAL CURVE</h2>
+                </div>
+                <div class="text-right">
+                    <p contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase">Project Area</p>
+                    <p contenteditable="true" class="text-xl font-bold text-frame-black">288 SQ.M.</p>
+                </div>
+            </div>
+
+            <!-- Main Image -->
+            <div class="mb-10 relative">
+                <div class="img-placeholder shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-t from-frame-black/80 via-transparent to-transparent flex items-end p-8">
+                        <div class="text-white max-w-xl">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-wood-light mb-2">Facade Inspiration</p>
+                            <h3 contenteditable="true" class="text-2xl font-bold leading-snug">"ผสานโครงสร้างโค้งมน เข้ากับความอบอุ่นของงานไม้ และความโปร่งสบายของกระจก"</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 flex-grow">
+                <div>
+                    <h4 contenteditable="true" class="text-xl font-bold mb-4 text-frame-black flex items-center">
+                        <span class="w-4 h-4 bg-wood-light inline-block mr-3"></span>
+                        นิยามใหม่ของพื้นที่เชิงพาณิชย์
+                    </h4>
+                    <p contenteditable="true" class="text-gray-700 text-sm leading-relaxed mb-6">
+                        ด้วยวิสัยทัศน์ที่ต้องการสร้างความแตกต่าง เราออกแบบอาคารขนาด 12x24 เมตรนี้ ให้เป็นมากกว่าโรงงาน 
+                        <b>โดดเด่นด้วยหลังคาโค้ง (Curved Roof)</b> ที่โชว์โครงสร้างภายใน ผสมผสานกับกรอบอลูมิเนียมสีดำตัดกับลวดลายไม้ และใช้กระจกบานใหญ่ด้านหน้าเพื่อเปิดรับแสงธรรมชาติและโชว์ศักยภาพของธุรกิจ
+                    </p>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">01</b> โครงสร้างเปิดโล่ง (Open Space) โชว์จันทันและงานไม้</li>
+                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">02</b> ผนังตกแต่งด้วยหินธรรมชาติ (Stone Cladding) เพิ่มความหรูหรา</li>
+                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">03</b> รับแสงธรรมชาติ 100% ในช่วงเวลากลางวันส่วนสำนักงาน</li>
+                    </ul>
+                </div>
+                <div class="bg-bg-cream rounded-xl p-6 border border-stone-gray flex flex-col justify-center items-center">
+                    <h5 contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase mb-4 tracking-widest">Aesthetic & Performance Balance</h5>
+                    <div class="w-full h-[220px]">
+                        <canvas id="visionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+                <span contenteditable="true">Designed by Senior Architect Team</span>
+                <span>Page 01 / 03</span>
+            </div>
+        </section>
+
+        <!-- PAGE 2: FUNCTIONAL LAYOUT -->
+        <section id="page2" class="printable-page p-12 hidden flex flex-col">
+            <div class="mb-12 border-b-2 border-frame-black pb-4">
+                <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Space Planning</p>
+                <h2 contenteditable="true" class="text-4xl font-black text-frame-black tracking-tighter">FUNCTIONAL ZONING</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 flex-grow">
+                <!-- Grid Map -->
+                <div class="md:col-span-5 flex flex-col items-center">
+                    <div class="factory-grid shadow-lg">
+                        <div class="zone-box z-office flex flex-col justify-center items-center">
+                            <span class="font-bold text-sm">GLASS FRONT</span>
+                            <span class="text-[8px] uppercase mt-1">(Office & Showroom)</span>
+                        </div>
+                        <div class="zone-box z-prod flex flex-col justify-center items-center">
+                            <span class="font-bold text-sm">PRODUCTION</span>
+                            <span class="text-[8px] uppercase mt-1">(Under Vaulted Roof)</span>
+                        </div>
+                        <div class="zone-box z-ware flex items-center justify-center font-bold text-xs">WAREHOUSE</div>
+                        <div class="zone-box z-util flex items-center justify-center font-bold text-[10px]">M&E</div>
+                    </div>
+                    <p contenteditable="true" class="mt-4 text-[10px] text-gray-500 font-bold uppercase">Grid Scale: 1 Block = 2x2 Meters</p>
+                </div>
+                
+                <!-- Details -->
+                <div class="md:col-span-7 space-y-8 flex flex-col">
+                    <div class="bg-frame-black text-bg-cream p-8 rounded-xl shadow-xl">
+                        <h3 contenteditable="true" class="text-lg font-bold mb-6 uppercase tracking-widest border-b border-gray-700 pb-2 text-wood-light">Zone Integration</h3>
+                        <div class="space-y-5">
+                            <div>
+                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                    <span class="w-1.5 h-4 bg-wood-light mr-3 inline-block"></span> โซนด้านหน้า: กระจกและงานไม้ (72 ตร.ม.)
+                                </h4>
+                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                    ส่วนต้อนรับที่ใช้กระจกเต็มบานตัดกับกรอบสีดำ โชว์ฝ้าเพดานโค้งกรุไม้ด้านใน สร้างความประทับใจแรกให้ผู้มาเยือน สามารถปรับเป็นโชว์รูมหรือคาเฟ่ได้
+                                </p>
+                            </div>
+                            <div>
+                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                    <span class="w-1.5 h-4 bg-gray-400 mr-3 inline-block"></span> โซนผลิต: ใต้โถงหลังคาโค้ง (168 ตร.ม.)
+                                </h4>
+                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                    พื้นที่สายการผลิตหลัก เชื่อมต่อสายตาจากส่วนสำนักงาน อาศัยความสูงของหลังคาโค้งช่วยระบายอากาศร้อนลอยตัว (Stack Effect)
+                                </p>
+                            </div>
+                            <div>
+                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                    <span class="w-1.5 h-4 bg-gray-600 mr-3 inline-block"></span> โซนปฏิบัติการส่วนหลัง (48 ตร.ม.)
+                                </h4>
+                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                    พื้นที่โหลดของ คลังสินค้า และรวมศูนย์งานระบบ (ไฟ/น้ำ) ตกแต่งผนังภายนอกด้วยวัสดุลายหินเพื่อให้กลมกลืนกับธรรมชาติ
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-2 border-stone-gray rounded-xl bg-white mt-auto">
+                        <h4 contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase text-center mb-4 tracking-[0.2em]">Area Proportion</h4>
+                        <div class="h-[180px]">
+                            <canvas id="layoutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+                <span contenteditable="true">Boutique Layout Configuration</span>
+                <span>Page 02 / 03</span>
+            </div>
+        </section>
+
+        <!-- PAGE 3: BUDGET & FINANCIALS -->
+        <section id="page3" class="printable-page p-12 hidden flex flex-col">
+            <div class="mb-10 border-b-2 border-frame-black pb-4">
+                <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Value Engineering</p>
+                <h2 contenteditable="true" class="text-4xl font-black text-frame-black tracking-tighter">BUDGET & FEASIBILITY</h2>
+            </div>
+
+            <div class="bg-wood-dark text-white p-6 rounded-xl mb-10 shadow-lg border-l-8 border-wood-light">
+                <h4 contenteditable="true" class="font-bold text-sm mb-2">💡 Cost Optimization Strategy (งบประมาณ 2.5 ล้านบาท)</h4>
+                <p contenteditable="true" class="text-xs leading-relaxed text-gray-200">
+                    เพื่อให้ได้ดีไซน์หลังคาโค้ง งานไม้ และกระจกบานใหญ่ตามแนวคิด <b>"ภายใต้งบจำกัด"</b> เราปรับใช้วัสดุทดแทน: 
+                    ใช้โครงสร้างเหล็กดัดโค้ง PEB แทนไม้จริง, กรุฝ้าภายนอกด้วยอลูมิเนียมลายไม้ (Wood-look Spandrel) ทนแดดฝนไม่ต้องซ่อมบำรุง, 
+                    และตกแต่งเสาด้วยกระเบื้องลายหินแทนหินจริง
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow mb-8">
+                <!-- Bar Chart -->
+                <div class="border border-stone-gray p-6 rounded-xl bg-bg-cream flex flex-col">
+                    <h3 contenteditable="true" class="text-xs font-bold text-frame-black mb-6 uppercase tracking-widest text-center">การจัดสรรงบลงทุน (ล้านบาท)</h3>
+                    <div class="flex-grow h-[200px]">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Stats -->
+                <div class="space-y-6 flex flex-col">
+                    <div class="bg-frame-black text-white p-8 rounded-xl shadow-xl flex-grow flex flex-col justify-center">
+                        <div class="mb-6 border-b border-gray-700 pb-4">
+                            <p contenteditable="true" class="text-[10px] font-bold text-gray-400 uppercase mb-1">Target Budget Limit</p>
+                            <p contenteditable="true" class="text-4xl font-black text-wood-light">2.50 MB</p>
+                        </div>
+                        <div>
+                            <p contenteditable="true" class="text-[10px] font-bold text-gray-400 uppercase mb-1">Est. Break-even Point</p>
+                            <p contenteditable="true" class="text-2xl font-black">2.8 Years</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border border-stone-gray bg-white rounded-xl">
+                        <h4 contenteditable="true" class="text-xs font-bold text-frame-black mb-4 uppercase tracking-widest">Cost Details</h4>
+                        <div class="space-y-3 text-xs">
+                            <div class="flex justify-between border-b border-gray-100 pb-2">
+                                <span contenteditable="true" class="text-gray-600">โครงสร้างเหล็กโค้ง & หลังคา</span>
+                                <span contenteditable="true" class="font-bold">1.20 ลบ.</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-100 pb-2">
+                                <span contenteditable="true" class="text-gray-600">กระจกอลูมิเนียม & ตกแต่งลายไม้</span>
+                                <span contenteditable="true" class="font-bold">0.45 ลบ.</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-100 pb-2">
+                                <span contenteditable="true" class="text-gray-600">งานฐานราก & พื้นผิวขัดมัน</span>
+                                <span contenteditable="true" class="font-bold">0.50 ลบ.</span>
+                            </div>
+                            <div class="flex justify-between pb-1">
+                                <span contenteditable="true" class="text-gray-600">งานระบบส่องสว่าง & สุขาภิบาล</span>
+                                <span contenteditable="true" class="font-bold">0.35 ลบ.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-auto pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+                <span contenteditable="true">Investment & Feasibility Study</span>
+                <span>Page 03 / 03</span>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let charts = {};
+
+        const themeColors = {
+            charcoal: '#1a1a1a',
+            amber: '#d9803c',
+            woodDark: '#8c4a23',
+            stone: '#d3d0c8',
+            lightBg: '#faf8f5'
+        };
+
+        function showPage(pageId) {
+            ['page1', 'page2', 'page3'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                
+                // เพิ่มการตรวจสอบค่า null เพื่อป้องกันข้อผิดพลาด
+                const btn = document.getElementById('n-' + id);
+                if (btn) {
+                    btn.classList.remove('nav-active', 'text-white');
+                }
+            });
+            
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // เพิ่มการตรวจสอบค่า null ตรงนี้เช่นกัน
+            const activeBtn = document.getElementById('n-' + pageId);
+            if (activeBtn) {
+                activeBtn.classList.add('nav-active');
+                if (pageId !== 'page1') {
+                    activeBtn.classList.add('text-white');
+                }
+            }
+            
+            initCharts();
+        }
+
+        Chart.defaults.font.family = "'Prompt', sans-serif";
+        Chart.defaults.color = '#6b7280'; // gray-500
+
+        function initCharts() {
+            // Radar Chart (Page 1)
+            if (!charts.vision) {
+                const ctx1 = document.getElementById('visionChart').getContext('2d');
+                charts.vision = new Chart(ctx1, {
+                    type: 'radar',
+                    data: {
+                        labels: ['ความสวยงาม', 'แสงธรรมชาติ', 'ระบายอากาศ', 'คุมงบประมาณ', 'ความเร็วสร้าง'],
+                        datasets: [{
+                            data: [100, 95, 90, 80, 85],
+                            backgroundColor: 'rgba(217, 128, 60, 0.2)', // Amber with opacity
+                            borderColor: themeColors.amber,
+                            pointBackgroundColor: themeColors.woodDark,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: { 
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { 
+                            r: { 
+                                ticks: { display: false }, 
+                                grid: { color: themeColors.stone },
+                                pointLabels: { font: { size: 10, weight: 'bold' }, color: themeColors.charcoal }
+                            } 
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            // Doughnut Chart (Page 2)
+            if (!charts.layout) {
+                const ctx2 = document.getElementById('layoutChart').getContext('2d');
+                charts.layout = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ส่วนผลิต', 'สำนักงาน (กระจก)', 'คลังสินค้า', 'งานระบบ'],
+                        datasets: [{
+                            data: [58, 25, 12, 5],
+                            backgroundColor: [themeColors.charcoal, themeColors.amber, themeColors.woodDark, themeColors.stone],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { 
+                        responsive: true, maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: { 
+                            legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { size: 10 } } } 
+                        }
+                    }
+                });
+            }
+
+            // Bar Chart (Page 3)
+            if (!charts.budget) {
+                const ctx3 = document.getElementById('budgetChart').getContext('2d');
+                charts.budget = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: ['โครงสร้าง/หลังคา', 'งานกระจก/ตกแต่ง', 'พื้น/ฐานราก', 'งานระบบไฟฟ้า'],
+                        datasets: [{
+                            data: [1.2, 0.45, 0.5, 0.35],
+                            backgroundColor: [themeColors.charcoal, themeColors.amber, themeColors.woodDark, themeColors.stone],
+                            borderRadius: 6,
+                            barThickness: 'flex'
+                        }]
+                    },
+                    options: { 
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { 
+                            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false } },
+                            x: { grid: { display: false }, border: { display: false }, ticks: { font: {size: 9} } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        // Print Logic
+        window.onbeforeprint = () => {
+            ['page1', 'page2', 'page3'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+            initCharts();
+        };
+
+        window.onafterprint = () => {
+            const activeTab = document.querySelector('.nav-active');
+            if (activeTab) {
+                const activeTabId = activeTab.id.replace('n-', '');
+                ['page1', 'page2', 'page3'].forEach(id => {
+                    if(id !== activeTabId) document.getElementById(id).classList.add('hidden');
+                });
+            }
+        };
+
+        // Init on load
+        window.onload = () => initCharts();
+    </script>
+</body>
+</html>
