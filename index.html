@@ -23,47 +23,86 @@
         }
     </script>
     <style>
-        body { 
-            font-family: 'Prompt', sans-serif; 
-            background-color: #faf8f5; 
-            color: #1a1a1a; 
-            -webkit-print-color-adjust: exact; 
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #faf8f5;
+            color: #1a1a1a;
+            -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
+            scroll-behavior: smooth;
         }
 
-        /* Editable Config */
-        [contenteditable="true"] {
-            outline: none;
-            transition: background-color 0.2s, box-shadow 0.2s;
-            border-radius: 2px;
-        }
-        [contenteditable="true"]:hover {
-            background-color: rgba(217, 128, 60, 0.1);
-            box-shadow: 0 0 0 1px rgba(217, 128, 60, 0.5);
-        }
 
         /* Print Engine */
         @media print {
             @page { size: A4 portrait; margin: 0; }
-            body { background-color: white; }
+
+            body {
+                background-color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
             .no-print { display: none !important; }
+
+            /* แก้ปัญหาหลัก: container มี max-width: 768px (md breakpoint)
+               แต่หน้า A4 กว้าง ~794px ทำให้ browser ต้อง scale down ทั้งหน้า */
+            .container {
+                max-width: 210mm !important;
+                padding: 0 !important;
+                margin: 0 auto !important;
+            }
+
             .printable-page {
-                display: block !important;
-                padding: 25mm 15mm !important;
-                width: 210mm;
-                height: 297mm;
-                overflow: hidden;
-                box-sizing: border-box;
+                display: flex !important;
+                flex-direction: column !important;
+                padding: 10mm 12mm !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
                 border: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 page-break-after: always;
+                break-after: page;
                 background-color: white !important;
             }
-            [contenteditable="true"]:hover {
-                background-color: transparent !important;
-                box-shadow: none !important;
+
+            .printable-page:last-child {
+                page-break-after: avoid;
+                break-after: avoid;
             }
+
+            /* ลดความสูงรูปภาพหลัก (หน้า 1) */
+            .img-placeholder {
+                height: 230px !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* factory grid (หน้า 2) */
+            .factory-grid {
+                height: 240px !important;
+                width: 195px !important;
+            }
+
+            /* รูปภาพหน้า 4 */
+            #page4 img {
+                height: 210px !important;
+            }
+
+            /* หน้า 3: ลด padding/margin กล่องข้อมูล 3 กล่อง ให้พอดีหน้า A4 */
+            #page3 > div:nth-child(1) {
+                margin-bottom: 6px !important;
+                padding-bottom: 6px !important;
+            }
+            #page3 > div:nth-child(2),
+            #page3 > div:nth-child(3),
+            #page3 > div:nth-child(4) {
+                padding: 6px 12px !important;
+                margin-bottom: 4px !important;
+            }
+
         }
 
         .printable-page {
@@ -79,8 +118,7 @@
         .img-placeholder {
             width: 100%;
             height: 420px;
-            /* อัปเดตรูปภาพพื้นหลังด้วยรูปที่ AI สร้างขึ้นล่าสุด */
-            background-image: url('http://googleusercontent.com/image_generation_content/0'); 
+            background-image: url('1774846377866.jpg');
             background-size: cover;
             background-position: center;
             border-radius: 12px;
@@ -111,29 +149,6 @@
 </head>
 <body class="bg-bg-cream">
 
-    <!-- Header Navigation -->
-    <header class="no-print bg-frame-black border-b border-wood-dark sticky top-0 z-50 shadow-lg">
-        <div class="max-w-5xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center text-white">
-            <div class="flex items-center space-x-4">
-                <div class="w-10 h-10 bg-wood-light rounded flex items-center justify-center font-bold text-lg text-frame-black">
-                    NC
-                </div>
-                <div>
-                    <h1 class="text-sm font-bold uppercase tracking-widest text-wood-light">Nature & Curve Factory</h1>
-                    <p class="text-[10px] text-stone-gray uppercase">12x24m • Boutique Design Proposal</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-8 mt-4 md:mt-0">
-                <!-- แก้ไข id ให้ตรงกับ JavaScript loop ('n-page1', 'n-page2', 'n-page3') -->
-                <nav class="flex space-x-6 text-xs font-bold text-gray-400">
-                    <button onclick="showPage('page1')" id="n-page1" class="nav-active pb-2 transition-all">01 CONCEPT</button>
-                    <button onclick="showPage('page2')" id="n-page2" class="pb-2 hover:text-white transition-all">02 LAYOUT</button>
-                    <button onclick="showPage('page3')" id="n-page3" class="pb-2 hover:text-white transition-all">03 FEASIBILITY</button>
-                </nav>
-                <button onclick="window.print()" class="bg-wood-light text-frame-black px-6 py-2 rounded text-xs font-bold hover:bg-white transition-colors">PRINT PDF</button>
-            </div>
-        </div>
-    </header>
 
     <div class="container mx-auto">
         
@@ -141,12 +156,14 @@
         <section id="page1" class="printable-page p-12 flex flex-col">
             <div class="flex justify-between items-end mb-8 border-b-2 border-frame-black pb-4">
                 <div class="max-w-lg">
-                    <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Architectural Vision</p>
-                    <h2 contenteditable="true" class="text-5xl font-black text-frame-black leading-none tracking-tighter">THE NATURAL CURVE</h2>
+                    <p class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Punwa Architectural Vision by worakt</p>
+                    <h2 class="text-5xl font-black text-frame-black leading-none tracking-tighter">THE NATURAL CURVE</h2>
                 </div>
                 <div class="text-right">
-                    <p contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase">Project Area</p>
-                    <p contenteditable="true" class="text-xl font-bold text-frame-black">288 SQ.M.</p>
+                    <p class="text-[10px] font-bold text-gray-500 uppercase">Project Area</p>
+                    <p class="text-xl font-bold text-frame-black">288 SQ.M.</p>
+                    <p class="text-[10px] font-bold text-gray-500 uppercase mt-1">Owner</p>
+                    <p class="text-sm font-bold text-frame-black">Zara-wu</p>
                 </div>
             </div>
 
@@ -156,7 +173,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-frame-black/80 via-transparent to-transparent flex items-end p-8">
                         <div class="text-white max-w-xl">
                             <p class="text-[10px] font-bold uppercase tracking-widest text-wood-light mb-2">Facade Inspiration</p>
-                            <h3 contenteditable="true" class="text-2xl font-bold leading-snug">"ผสานโครงสร้างโค้งมน เข้ากับความอบอุ่นของงานไม้ และความโปร่งสบายของกระจก"</h3>
+                            <h3 class="text-2xl font-bold leading-snug">"ผสานโครงสร้างโค้งมน เข้ากับความอบอุ่นของอารมณ์สีของไม้ และความโปร่งสบายของกระจก"</h3>
                         </div>
                     </div>
                 </div>
@@ -164,22 +181,22 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-12 flex-grow">
                 <div>
-                    <h4 contenteditable="true" class="text-xl font-bold mb-4 text-frame-black flex items-center">
+                    <h4 class="text-xl font-bold mb-4 text-frame-black flex items-center">
                         <span class="w-4 h-4 bg-wood-light inline-block mr-3"></span>
                         นิยามใหม่ของพื้นที่เชิงพาณิชย์
                     </h4>
-                    <p contenteditable="true" class="text-gray-700 text-sm leading-relaxed mb-6">
+                    <p class="text-gray-700 text-sm leading-relaxed mb-6">
                         ด้วยวิสัยทัศน์ที่ต้องการสร้างความแตกต่าง เราออกแบบอาคารขนาด 12x24 เมตรนี้ ให้เป็นมากกว่าโรงงาน 
                         <b>โดดเด่นด้วยหลังคาโค้ง (Curved Roof)</b> ที่โชว์โครงสร้างภายใน ผสมผสานกับกรอบอลูมิเนียมสีดำตัดกับลวดลายไม้ และใช้กระจกบานใหญ่ด้านหน้าเพื่อเปิดรับแสงธรรมชาติและโชว์ศักยภาพของธุรกิจ
                     </p>
                     <ul class="space-y-3 text-sm text-gray-600">
-                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">01</b> โครงสร้างเปิดโล่ง (Open Space) โชว์จันทันและงานไม้</li>
-                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">02</b> ผนังตกแต่งด้วยหินธรรมชาติ (Stone Cladding) เพิ่มความหรูหรา</li>
-                        <li contenteditable="true" class="flex items-start"><b class="text-frame-black mr-2">03</b> รับแสงธรรมชาติ 100% ในช่วงเวลากลางวันส่วนสำนักงาน</li>
+                        <li class="flex items-start"><b class="text-frame-black mr-2">01</b> โครงสร้างเปิดโล่ง (Open Space) โชว์จันทันและโครงสร้างสีไม้</li>
+                        <li class="flex items-start"><b class="text-frame-black mr-2">02</b> ผนังตกแต่งด้วยหินเทียมลายธรรมชาติ (Stone Cladding) เพิ่มความหรูหรา</li>
+                        <li class="flex items-start"><b class="text-frame-black mr-2">03</b> รับแสงธรรมชาติ 100% ในช่วงเวลากลางวันส่วนสำนักงาน</li>
                     </ul>
                 </div>
                 <div class="bg-bg-cream rounded-xl p-6 border border-stone-gray flex flex-col justify-center items-center">
-                    <h5 contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase mb-4 tracking-widest">Aesthetic & Performance Balance</h5>
+                    <h5 class="text-[10px] font-bold text-gray-500 uppercase mb-4 tracking-widest">Aesthetic & Performance Balance</h5>
                     <div class="w-full h-[220px]">
                         <canvas id="visionChart"></canvas>
                     </div>
@@ -187,16 +204,16 @@
             </div>
 
             <div class="mt-8 pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                <span contenteditable="true">Designed by Senior Architect Team</span>
-                <span>Page 01 / 03</span>
+                <span>Designed by Senior Architect Team</span>
+                <span>Page 01 / 04</span>
             </div>
         </section>
 
         <!-- PAGE 2: FUNCTIONAL LAYOUT -->
-        <section id="page2" class="printable-page p-12 hidden flex flex-col">
+        <section id="page2" class="printable-page p-12 flex flex-col">
             <div class="mb-12 border-b-2 border-frame-black pb-4">
-                <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Space Planning</p>
-                <h2 contenteditable="true" class="text-4xl font-black text-frame-black tracking-tighter">FUNCTIONAL ZONING</h2>
+                <p class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Space Planning</p>
+                <h2 class="text-4xl font-black text-frame-black tracking-tighter">FUNCTIONAL ZONING</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-12 flex-grow">
@@ -214,35 +231,44 @@
                         <div class="zone-box z-ware flex items-center justify-center font-bold text-xs">WAREHOUSE</div>
                         <div class="zone-box z-util flex items-center justify-center font-bold text-[10px]">M&E</div>
                     </div>
-                    <p contenteditable="true" class="mt-4 text-[10px] text-gray-500 font-bold uppercase">Grid Scale: 1 Block = 2x2 Meters</p>
+                    <p class="mt-4 text-[10px] text-gray-500 font-bold uppercase">Grid Scale: 1 Block = 2x2 Meters</p>
+
+                    <!-- Site งานจริง: Drone Layout -->
+                    <div class="mt-5 w-full">
+                        <p class="text-[10px] font-bold text-wood-light uppercase tracking-widest mb-2 text-center">Site งานจริง</p>
+                        <img src="Drone%20layout.png" alt="Drone Layout - Site งานจริง"
+                             class="w-full rounded-lg border-2 border-frame-black shadow-md object-cover"
+                             style="height: 170px; object-position: center top;">
+                        <p class="mt-2 text-[9px] text-gray-400 font-bold uppercase text-center tracking-wider">ภาพถ่าย Drone แสดงพื้นที่จริง</p>
+                    </div>
                 </div>
                 
                 <!-- Details -->
                 <div class="md:col-span-7 space-y-8 flex flex-col">
                     <div class="bg-frame-black text-bg-cream p-8 rounded-xl shadow-xl">
-                        <h3 contenteditable="true" class="text-lg font-bold mb-6 uppercase tracking-widest border-b border-gray-700 pb-2 text-wood-light">Zone Integration</h3>
+                        <h3 class="text-lg font-bold mb-6 uppercase tracking-widest border-b border-gray-700 pb-2 text-wood-light">Zone Integration</h3>
                         <div class="space-y-5">
                             <div>
-                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                <h4 class="font-bold text-white text-sm flex items-center">
                                     <span class="w-1.5 h-4 bg-wood-light mr-3 inline-block"></span> โซนด้านหน้า: กระจกและงานไม้ (72 ตร.ม.)
                                 </h4>
-                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
-                                    ส่วนต้อนรับที่ใช้กระจกเต็มบานตัดกับกรอบสีดำ โชว์ฝ้าเพดานโค้งกรุไม้ด้านใน สร้างความประทับใจแรกให้ผู้มาเยือน สามารถปรับเป็นโชว์รูมหรือคาเฟ่ได้
+                                <p class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                    ส่วนต้อนรับที่ใช้กระจกเต็มบานตัดกับกรอบสีดำ โชว์ฝ้าเพดานโค้งโครงสร้างเหล็กทำสีไม้ด้านใน สร้างความประทับใจแรกให้ผู้มาเยือน สามารถปรับเป็นโชว์รูมหรือคาเฟ่ได้
                                 </p>
                             </div>
                             <div>
-                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                <h4 class="font-bold text-white text-sm flex items-center">
                                     <span class="w-1.5 h-4 bg-gray-400 mr-3 inline-block"></span> โซนผลิต: ใต้โถงหลังคาโค้ง (168 ตร.ม.)
                                 </h4>
-                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                <p class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
                                     พื้นที่สายการผลิตหลัก เชื่อมต่อสายตาจากส่วนสำนักงาน อาศัยความสูงของหลังคาโค้งช่วยระบายอากาศร้อนลอยตัว (Stack Effect)
                                 </p>
                             </div>
                             <div>
-                                <h4 contenteditable="true" class="font-bold text-white text-sm flex items-center">
+                                <h4 class="font-bold text-white text-sm flex items-center">
                                     <span class="w-1.5 h-4 bg-gray-600 mr-3 inline-block"></span> โซนปฏิบัติการส่วนหลัง (48 ตร.ม.)
                                 </h4>
-                                <p contenteditable="true" class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
+                                <p class="text-xs text-gray-400 mt-2 pl-4 border-l border-gray-700 ml-0.5">
                                     พื้นที่โหลดของ คลังสินค้า และรวมศูนย์งานระบบ (ไฟ/น้ำ) ตกแต่งผนังภายนอกด้วยวัสดุลายหินเพื่อให้กลมกลืนกับธรรมชาติ
                                 </p>
                             </div>
@@ -250,7 +276,7 @@
                     </div>
 
                     <div class="p-6 border-2 border-stone-gray rounded-xl bg-white mt-auto">
-                        <h4 contenteditable="true" class="text-[10px] font-bold text-gray-500 uppercase text-center mb-4 tracking-[0.2em]">Area Proportion</h4>
+                        <h4 class="text-[10px] font-bold text-gray-500 uppercase text-center mb-4 tracking-[0.2em]">Area Proportion</h4>
                         <div class="h-[180px]">
                             <canvas id="layoutChart"></canvas>
                         </div>
@@ -259,31 +285,43 @@
             </div>
 
             <div class="mt-8 pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                <span contenteditable="true">Boutique Layout Configuration</span>
-                <span>Page 02 / 03</span>
+                <span>Boutique Layout Configuration</span>
+                <span>Page 02 / 04</span>
             </div>
         </section>
 
         <!-- PAGE 3: BUDGET & FINANCIALS -->
-        <section id="page3" class="printable-page p-12 hidden flex flex-col">
+        <section id="page3" class="printable-page p-12 flex flex-col">
             <div class="mb-10 border-b-2 border-frame-black pb-4">
-                <p contenteditable="true" class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Value Engineering</p>
-                <h2 contenteditable="true" class="text-4xl font-black text-frame-black tracking-tighter">BUDGET & FEASIBILITY</h2>
+                <p class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">Value Engineering</p>
+                <h2 class="text-4xl font-black text-frame-black tracking-tighter">BUDGET & FEASIBILITY</h2>
             </div>
 
             <div class="bg-wood-dark text-white p-6 rounded-xl mb-10 shadow-lg border-l-8 border-wood-light">
-                <h4 contenteditable="true" class="font-bold text-sm mb-2">💡 Cost Optimization Strategy (งบประมาณ 2.5 ล้านบาท)</h4>
-                <p contenteditable="true" class="text-xs leading-relaxed text-gray-200">
+                <h4 class="font-bold text-sm mb-2">💡 Cost Optimization Strategy (งบประมาณ 4.75 ล้านบาท)</h4>
+                <p class="text-xs leading-relaxed text-gray-200">
                     เพื่อให้ได้ดีไซน์หลังคาโค้ง งานไม้ และกระจกบานใหญ่ตามแนวคิด <b>"ภายใต้งบจำกัด"</b> เราปรับใช้วัสดุทดแทน: 
                     ใช้โครงสร้างเหล็กดัดโค้ง PEB แทนไม้จริง, กรุฝ้าภายนอกด้วยอลูมิเนียมลายไม้ (Wood-look Spandrel) ทนแดดฝนไม่ต้องซ่อมบำรุง, 
                     และตกแต่งเสาด้วยกระเบื้องลายหินแทนหินจริง
                 </p>
             </div>
 
+            <div class="bg-wood-dark text-white p-6 rounded-xl mb-4 shadow-lg border-l-8 border-wood-light">
+                <h4 class="font-bold text-sm mb-2">💡ส่วนเครื่องจักรผลิตน้ำดื่ม</h4> เป็นราคาที่สืบจากท้องตลาด สามารถผลิตได้เลย ประมาณ 150,000-250,000 บาท
+            </div>
+
+            <div class="bg-wood-dark text-white p-6 rounded-xl mb-10 shadow-lg border-l-8 border-wood-light">
+                <h4 class="font-bold text-sm mb-2">💡 ส่วน zone เครื่องจักรการผลิตน้ำยา A-B</h4>
+                <ul class="text-xs leading-relaxed text-gray-200 mt-2 list-disc list-inside space-y-1">
+                    <li>ในส่วน QC Lab ให้ใช้วิธีส่งตรวจแล็บภายนอก (Outsource)</li>
+                    <li>ใช้ระบบ RO แบบเช่า</li>
+                </ul>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow mb-8">
                 <!-- Bar Chart -->
                 <div class="border border-stone-gray p-6 rounded-xl bg-bg-cream flex flex-col">
-                    <h3 contenteditable="true" class="text-xs font-bold text-frame-black mb-6 uppercase tracking-widest text-center">การจัดสรรงบลงทุน (ล้านบาท)</h3>
+                    <h3 class="text-xs font-bold text-frame-black mb-6 uppercase tracking-widest text-center">การจัดสรรงบลงทุน (ล้านบาท)</h3>
                     <div class="flex-grow h-[200px]">
                         <canvas id="budgetChart"></canvas>
                     </div>
@@ -293,33 +331,33 @@
                 <div class="space-y-6 flex flex-col">
                     <div class="bg-frame-black text-white p-8 rounded-xl shadow-xl flex-grow flex flex-col justify-center">
                         <div class="mb-6 border-b border-gray-700 pb-4">
-                            <p contenteditable="true" class="text-[10px] font-bold text-gray-400 uppercase mb-1">Target Budget Limit</p>
-                            <p contenteditable="true" class="text-4xl font-black text-wood-light">2.50 MB</p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Target Budget Limit</p>
+                            <p class="text-4xl font-black text-wood-light">4.75 MB</p>
                         </div>
                         <div>
-                            <p contenteditable="true" class="text-[10px] font-bold text-gray-400 uppercase mb-1">Est. Break-even Point</p>
-                            <p contenteditable="true" class="text-2xl font-black">2.8 Years</p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Est. Break-even Point</p>
+                            <p class="text-2xl font-black">1.8 Years</p>
                         </div>
                     </div>
                     
                     <div class="p-6 border border-stone-gray bg-white rounded-xl">
-                        <h4 contenteditable="true" class="text-xs font-bold text-frame-black mb-4 uppercase tracking-widest">Cost Details</h4>
+                        <h4 class="text-xs font-bold text-frame-black mb-4 uppercase tracking-widest">Cost Details</h4>
                         <div class="space-y-3 text-xs">
                             <div class="flex justify-between border-b border-gray-100 pb-2">
-                                <span contenteditable="true" class="text-gray-600">โครงสร้างเหล็กโค้ง & หลังคา</span>
-                                <span contenteditable="true" class="font-bold">1.20 ลบ.</span>
+                                <span class="text-gray-600">งานก่อสร้างอาคารทั้งหมด</span>
+                                <span class="font-bold">2.80 ลบ.</span>
                             </div>
                             <div class="flex justify-between border-b border-gray-100 pb-2">
-                                <span contenteditable="true" class="text-gray-600">กระจกอลูมิเนียม & ตกแต่งลายไม้</span>
-                                <span contenteditable="true" class="font-bold">0.45 ลบ.</span>
+                                <span class="text-gray-600">ส่วนของเครื่องจักรผลิตน้ำดื่ม</span>
+                                <span class="font-bold">250,000 บ.</span>
                             </div>
                             <div class="flex justify-between border-b border-gray-100 pb-2">
-                                <span contenteditable="true" class="text-gray-600">งานฐานราก & พื้นผิวขัดมัน</span>
-                                <span contenteditable="true" class="font-bold">0.50 ลบ.</span>
+                                <span class="text-gray-600">ส่วน zone เครื่องจักรการผลิตน้ำยา A-B</span>
+                                <span class="font-bold">1.5 ลบ.</span>
                             </div>
                             <div class="flex justify-between pb-1">
-                                <span contenteditable="true" class="text-gray-600">งานระบบส่องสว่าง & สุขาภิบาล</span>
-                                <span contenteditable="true" class="font-bold">0.35 ลบ.</span>
+                                <span class="text-gray-600">งานระบบส่องสว่าง&สาธารณสุข สุขาภิบาล</span>
+                                <span class="font-bold">200,000 บ.</span>
                             </div>
                         </div>
                     </div>
@@ -327,8 +365,88 @@
             </div>
 
             <div class="mt-auto pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                <span contenteditable="true">Investment & Feasibility Study</span>
-                <span>Page 03 / 03</span>
+                <span>Investment & Feasibility Study</span>
+                <span>Page 03 / 04</span>
+            </div>
+        </section>
+
+        <!-- PAGE 4: HD SOLUTION PLANT -->
+        <section id="page4" class="printable-page p-12 flex flex-col">
+            <div class="flex justify-between items-end mb-6 border-b-2 border-frame-black pb-4">
+                <div>
+                    <p class="text-wood-light font-bold text-sm tracking-[0.3em] uppercase mb-2">GMP/PIC/S Standard</p>
+                    <h2 class="text-3xl font-black text-frame-black leading-none tracking-tighter">ผังโรงงานผลิตน้ำยาฟอกไต</h2>
+                    <p class="text-sm font-medium text-gray-500 mt-1">Hemodialysis Solution A/B • Start-up Scale</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] font-bold text-gray-500 uppercase">Total Area</p>
+                    <p class="text-xl font-bold text-frame-black">168 SQ.M.</p>
+                </div>
+            </div>
+
+            <!-- Image + Zone 1 & 2 -->
+            <div class="grid grid-cols-12 gap-6 mb-6">
+                <div class="col-span-7">
+                    <img src="Zone%20ผลิตน้ำยา%20AB.png" alt="Zone ผลิตน้ำยา AB"
+                         class="w-full rounded-xl border-4 border-frame-black shadow-xl object-cover"
+                         style="height: 290px; object-position: center;">
+                    <p class="mt-2 text-[9px] text-gray-400 font-bold uppercase text-center tracking-wider">ผังแสดงพื้นที่การผลิตน้ำยา A/B ตามมาตรฐาน GMP/PIC/S</p>
+                </div>
+                <div class="col-span-5 flex flex-col gap-4">
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl flex-1">
+                        <h4 class="font-bold text-xs text-blue-800 mb-2 uppercase tracking-wide">1. พื้นที่ปฏิบัติงานหลัก (Main Process Area)</h4>
+                        <p class="text-[11px] text-gray-700 leading-relaxed">
+                            พื้นที่สีฟ้าสดใส ประกอบด้วย ระบบน้ำ RO (Medical Grade RO Water System), ถังผสม Solution A/B และเครื่องบรรจุ Semi-Auto พร้อมระบบปิดฝา ครอบคลุม <strong>72 ตารางเมตร</strong> (สอดคล้องช่วง 50–100 ตร.ม.)
+                        </p>
+                    </div>
+                    <div class="bg-gray-50 border-l-4 border-gray-400 p-4 rounded-r-xl flex-1">
+                        <h4 class="font-bold text-xs text-gray-700 mb-2 uppercase tracking-wide">2. ห้องปลอดเชื้อ (Cleanroom)</h4>
+                        <p class="text-[11px] text-gray-700 leading-relaxed">
+                            ผนังและเพดานแยกเป็นสัดส่วน (กรอบสีขาว) ครอบคลุมพื้นที่ปฏิบัติงานหลักทั้งหมด เพื่อรักษามาตรฐานความสะอาดตามข้อกำหนด GMP/PIC/S
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone 3 & 4 -->
+            <div class="grid grid-cols-2 gap-6 flex-grow">
+                <div class="bg-frame-black text-white p-5 rounded-xl">
+                    <h4 class="font-bold text-xs text-wood-light mb-3 uppercase tracking-widest">3. ผังโรงงานรวม (Total Plant Layout)</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 bg-wood-light rounded-full mt-1 flex-shrink-0"></span>
+                            <p class="text-[11px] text-gray-300"><strong class="text-white">Raw Material Storage</strong> — พื้นที่เก็บวัตถุดิบและสารเคมี</p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 bg-yellow-400 rounded-full mt-1 flex-shrink-0"></span>
+                            <p class="text-[11px] text-gray-300"><strong class="text-white">Quarantine (Q.C.)</strong> — พื้นที่กักกันเพื่อรอผลตรวจสอบคุณภาพ</p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 bg-blue-400 rounded-full mt-1 flex-shrink-0"></span>
+                            <p class="text-[11px] text-gray-300"><strong class="text-white">Main AREA</strong> — ห้องปฏิบัติการสำหรับตรวจสอบเชื้อและคุณภาพ</p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 bg-gray-400 rounded-full mt-1 flex-shrink-0"></span>
+                            <p class="text-[11px] text-gray-300"><strong class="text-white">Warehouse</strong> — พื้นที่จัดเก็บสินค้าสำเร็จรูป</p>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-3 pt-3 border-t border-gray-700">
+                            Arrow Path แสดงลำดับการทำงานตั้งแต่วัตถุดิบไปจนถึงสินค้าสำเร็จรูป
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border border-stone-gray rounded-xl p-5 bg-bg-cream flex flex-col">
+                    <h4 class="text-[10px] font-bold text-gray-500 uppercase text-center mb-1 tracking-widest">4. สัดส่วนพื้นที่ (Area Allocation)</h4>
+                    <p class="text-[10px] text-gray-400 text-center mb-3">Start-up Scale • รวม 168 ตารางเมตร</p>
+                    <div class="flex-grow" style="min-height: 130px;">
+                        <canvas id="hdPlantChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-stone-gray flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+                <span>Hemodialysis Solution A/B Plant • GMP/PIC/S Standard</span>
+                <span>Page 04 / 04</span>
             </div>
         </section>
     </div>
@@ -343,31 +461,6 @@
             stone: '#d3d0c8',
             lightBg: '#faf8f5'
         };
-
-        function showPage(pageId) {
-            ['page1', 'page2', 'page3'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-                
-                // เพิ่มการตรวจสอบค่า null เพื่อป้องกันข้อผิดพลาด
-                const btn = document.getElementById('n-' + id);
-                if (btn) {
-                    btn.classList.remove('nav-active', 'text-white');
-                }
-            });
-            
-            document.getElementById(pageId).classList.remove('hidden');
-            
-            // เพิ่มการตรวจสอบค่า null ตรงนี้เช่นกัน
-            const activeBtn = document.getElementById('n-' + pageId);
-            if (activeBtn) {
-                activeBtn.classList.add('nav-active');
-                if (pageId !== 'page1') {
-                    activeBtn.classList.add('text-white');
-                }
-            }
-            
-            initCharts();
-        }
 
         Chart.defaults.font.family = "'Prompt', sans-serif";
         Chart.defaults.color = '#6b7280'; // gray-500
@@ -425,27 +518,64 @@
                 });
             }
 
+            // HD Plant Chart (Page 4)
+            if (!charts.hdPlant) {
+                const ctx4el = document.getElementById('hdPlantChart');
+                if (ctx4el) {
+                    charts.hdPlant = new Chart(ctx4el.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Main Process/Cleanroom (72)', 'Warehouse (30)', 'Raw Material (30)', 'QC Lab+Quarantine (26)', 'อื่นๆ (10)'],
+                            datasets: [{
+                                data: [72, 30, 30, 26, 10],
+                                backgroundColor: ['#3b82f6', '#6b7280', '#d9803c', '#1a1a1a', '#d3d0c8'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            cutout: '65%',
+                            plugins: {
+                                legend: { position: 'right', labels: { boxWidth: 10, padding: 6, font: { size: 9 } } }
+                            }
+                        }
+                    });
+                }
+            }
+
             // Bar Chart (Page 3)
             if (!charts.budget) {
                 const ctx3 = document.getElementById('budgetChart').getContext('2d');
                 charts.budget = new Chart(ctx3, {
                     type: 'bar',
                     data: {
-                        labels: ['โครงสร้าง/หลังคา', 'งานกระจก/ตกแต่ง', 'พื้น/ฐานราก', 'งานระบบไฟฟ้า'],
+                        labels: ['งานก่อสร้างอาคาร', 'เครื่องจักรน้ำดื่ม', 'zone น้ำยา A-B', 'ระบบไฟ/สุขาภิบาล'],
                         datasets: [{
-                            data: [1.2, 0.45, 0.5, 0.35],
+                            data: [2.80, 0.25, 1.50, 0.20],
                             backgroundColor: [themeColors.charcoal, themeColors.amber, themeColors.woodDark, themeColors.stone],
                             borderRadius: 6,
                             barThickness: 'flex'
                         }]
                     },
-                    options: { 
+                    options: {
                         responsive: true, maintainAspectRatio: false,
-                        scales: { 
-                            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false } },
-                            x: { grid: { display: false }, border: { display: false }, ticks: { font: {size: 9} } }
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false },
+                                 ticks: { font: { size: 9 } } },
+                            x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9 } } }
                         },
-                        plugins: { legend: { display: false } }
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const val = context.parsed.y;
+                                        if (val < 1) return (val * 1000000).toLocaleString('th-TH') + ' บ.';
+                                        return val.toFixed(2) + ' ลบ.';
+                                    }
+                                }
+                            }
+                        }
                     }
                 });
             }
@@ -453,17 +583,51 @@
 
         // Print Logic
         window.onbeforeprint = () => {
-            ['page1', 'page2', 'page3'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-            initCharts();
+            // บังคับ grid-template-columns สำหรับ responsive grid ที่อาจไม่ทำงานในโหมด print
+            const gridFixes = [
+                { selector: '#page1 .grid.flex-grow', cols: '1fr 1fr' },
+                { selector: '#page2 .grid.flex-grow', cols: 'repeat(12, 1fr)' },
+                { selector: '#page3 .grid.flex-grow', cols: '1fr 1fr' },
+            ];
+            gridFixes.forEach(({ selector, cols }) => {
+                const el = document.querySelector(selector);
+                if (el) {
+                    el._origCols = el.style.gridTemplateColumns;
+                    el.style.gridTemplateColumns = cols;
+                }
+            });
+
+            // แก้ col-span ของ page 2 children
+            const p2Grid = document.querySelector('#page2 .grid.flex-grow');
+            if (p2Grid && p2Grid.children.length >= 2) {
+                p2Grid.children[0]._origCol = p2Grid.children[0].style.gridColumn;
+                p2Grid.children[1]._origCol = p2Grid.children[1].style.gridColumn;
+                p2Grid.children[0].style.gridColumn = 'span 5';
+                p2Grid.children[1].style.gridColumn = 'span 7';
+            }
         };
 
         window.onafterprint = () => {
-            const activeTab = document.querySelector('.nav-active');
-            if (activeTab) {
-                const activeTabId = activeTab.id.replace('n-', '');
-                ['page1', 'page2', 'page3'].forEach(id => {
-                    if(id !== activeTabId) document.getElementById(id).classList.add('hidden');
-                });
+            // คืนค่า grid columns
+            ['#page1 .grid.flex-grow', '#page2 .grid.flex-grow', '#page3 .grid.flex-grow'].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el && el._origCols !== undefined) {
+                    el.style.gridTemplateColumns = el._origCols;
+                    delete el._origCols;
+                }
+            });
+
+            // คืนค่า col-span page 2
+            const p2Grid = document.querySelector('#page2 .grid.flex-grow');
+            if (p2Grid && p2Grid.children.length >= 2) {
+                if (p2Grid.children[0]._origCol !== undefined) {
+                    p2Grid.children[0].style.gridColumn = p2Grid.children[0]._origCol;
+                    delete p2Grid.children[0]._origCol;
+                }
+                if (p2Grid.children[1]._origCol !== undefined) {
+                    p2Grid.children[1].style.gridColumn = p2Grid.children[1]._origCol;
+                    delete p2Grid.children[1]._origCol;
+                }
             }
         };
 
